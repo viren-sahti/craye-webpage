@@ -8,9 +8,43 @@
 <title>Craye: a text editor for the terminal</title>
 <meta name="description" content="Craye is a free, open-source terminal text editor written in Rust, fully customisable with themes and Lua plugins.">
 <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAACVElEQVR4nO3dwVHrMBRGYYehBhpIGzTEhg5Y0QGbNJQ2aIAmYOUZonEiybrSvb98viVvXhxzfcayk5BlAQAAAAAAAID5nbyfwKy+315/t35+vlxNf+dPlg+G8SjQ2L3yUlYlUqA4BiiOAYp79n4CR8MqFDcocJDS8mqvHylQnFyBpddZe1mfo0rl9mv99/T5UaC48AX2Li63vdYic/+/df8oUFzYe6Gjy8vpdW5svXdKgeLCFBituJzWIq1etaBAce4FqpWXqi0xt7+1j0eB4twKVC8v5XUHhwLFDT9qZisvNbpEChQ37GiZvbzUqBIpUFz3o+Ro5aV6vRqxPi4FimOA4higOAbo7Hy5nlpWrAxQXLdV6NFXn6m9leXeo0OB4sK/K+3l/WPz5z9fn5LbqcUr8pMLew68V0SqtZBR2+l1b5QCxYUrsLSIVG0ho7azokBsYoDiGKA4BiiOAYpjgOIYoDgGKI4BimOA4higOAYojgGKC/vO7FleD+z9GQkKFBe2wJX6e2IoEA/x+cBO+HwgijBAcQxQXPhVqDpWoXjI/Og4enE5fG8EbpgdDZRXh28vw7IsDQVSnK29RVKguOqpU15f/MXeg3H/jHx6xFkVrva4e1GgOLcCvf7GtLV1P7xKpEBxw68D75VnfQT3PldZ7wfXgQfVfB6y+iaSXqtEr+2Ubq91LUCB4txXgqPOTV7b640CxbnfibFSWoL3dZs1ChQnX+Dec9AsJVKgOPdV6Kq2BOvVn/f296JAcSGOov9637mIvv1aFAgAAAAAAAAACO8Pw7z3pIpsS+EAAAAASUVORK5CYII=">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <script>document.documentElement.className="js"</script>
 <style>
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('fonts/Inter-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('fonts/SourceSerif4-Regular.ttf.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('fonts/SourceSerif4-Semibold.ttf.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
 :root{
   --bg:#141413;
   --bg-soft:#1b1a18;
@@ -185,6 +219,16 @@ footer{
   font-size:.9rem;
 }
 footer a{transition:color .2s}
+.copyright{
+  width:100%;
+  text-align:center;
+  margin-top:16px;
+  padding-top:16px;
+  border-top:1px solid var(--line-soft);
+  font-size:.85rem;
+  color:var(--dim);
+}
+.copyright a{color:var(--mute)}
 dialog{
   margin:auto;
   width:min(620px,calc(100% - 32px));
@@ -346,6 +390,9 @@ pre{overflow:auto;padding:18px;min-height:0}
   <a href="https://github.com/viren-sahti/craye/blob/main/CONTRIBUTING.md">Contributing</a>
   <a href="https://github.com/viren-sahti/craye/blob/main/SECURITY.md">Security</a>
   <a href="https://github.com/viren-sahti/craye/blob/main/LICENSE">MIT license</a>
+  <div class="copyright">
+    © <span id="year">2027</span> Craye contributors. This page is licensed under the <a href="https://github.com/viren-sahti/craye/blob/main/LICENSE">MIT License</a>.
+  </div>
 </footer>
 <dialog id="dlg" aria-label="Craye theme code">
   <div class="bar">
@@ -435,6 +482,7 @@ const d=$("#dlg");
 $("#show").onclick=()=>d.showModal();
 $("#x").onclick=()=>d.close();
 d.onclick=e=>{if(e.target===d)d.close()};
+document.getElementById("year").textContent=new Date().getFullYear();
 </script>
 </body>
 </html>
