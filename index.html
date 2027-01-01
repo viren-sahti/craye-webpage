@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141413">
+<title>Craye: a text editor for the terminal</title>
+<meta name="description" content="Craye is a free, open-source terminal text editor written in Rust, fully customisable with themes and Lua plugins.">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHAAAABwCAYAAADG4PRLAAACVElEQVR4nO3dwVHrMBRGYYehBhpIGzTEhg5Y0QGbNJQ2aIAmYOUZonEiybrSvb98viVvXhxzfcayk5BlAQAAAAAAAID5nbyfwKy+315/t35+vlxNf+dPlg+G8SjQ2L3yUlYlUqA4BiiOAYp79n4CR8MqFDcocJDS8mqvHylQnFyBpddZe1mfo0rl9mv99/T5UaC48AX2Li63vdYic/+/df8oUFzYe6Gjy8vpdW5svXdKgeLCFBituJzWIq1etaBAce4FqpWXqi0xt7+1j0eB4twKVC8v5XUHhwLFDT9qZisvNbpEChQ37GiZvbzUqBIpUFz3o+Ro5aV6vRqxPi4FimOA4higOAbo7Hy5nlpWrAxQXLdV6NFXn6m9leXeo0OB4sK/K+3l/WPz5z9fn5LbqcUr8pMLew68V0SqtZBR2+l1b5QCxYUrsLSIVG0ho7azokBsYoDiGKA4BiiOAYpjgOIYoDgGKI4BimOA4higOAYojgGKC/vO7FleD+z9GQkKFBe2wJX6e2IoEA/x+cBO+HwgijBAcQxQXPhVqDpWoXjI/Og4enE5fG8EbpgdDZRXh28vw7IsDQVSnK29RVKguOqpU15f/MXeg3H/jHx6xFkVrva4e1GgOLcCvf7GtLV1P7xKpEBxw68D75VnfQT3PldZ7wfXgQfVfB6y+iaSXqtEr+2Ubq91LUCB4txXgqPOTV7b640CxbnfibFSWoL3dZs1ChQnX+Dec9AsJVKgOPdV6Kq2BOvVn/f296JAcSGOov9637mIvv1aFAgAAAAAAAAACO8Pw7z3pIpsS+EAAAAASUVORK5CYII=">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<script>document.documentElement.className="js"</script>
+<style>
+:root{
+  --bg:#141413;
+  --bg-soft:#1b1a18;
+  --card:#232220;
+  --ink:#f5f4ee;
+  --mute:#a3a09a;
+  --dim:#7a776f;
+  --line:#2e2c29;
+  --line-soft:#262421;
+  --acc:#d97757;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font:17px/1.65 Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(900px 500px at 50% -10%,rgba(217,119,87,.07),transparent 70%);
+  background-repeat:no-repeat;
+}
+.w{max-width:1100px;margin:0 auto;padding-inline:24px}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+h1,h2,.brand{font-family:"Source Serif 4",Georgia,serif;font-weight:400;letter-spacing:-.022em}
+h1{font-size:clamp(2.8rem,6.2vw,4.75rem);line-height:1.05;text-wrap:balance}
+h2{font-size:clamp(2rem,4vw,2.9rem);line-height:1.12;text-wrap:balance}
+h3{font-size:1.05rem;font-weight:600;margin-bottom:6px;letter-spacing:-.01em}
+p{color:var(--mute)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+nav{
+  position:sticky;top:0;z-index:5;
+  background:rgba(20,20,19,.78);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft);
+}
+nav .w{display:flex;justify-content:space-between;align-items:center;height:64px}
+.brand{display:flex;align-items:center;gap:9px;font-size:1.5rem;font-weight:500}
+.brand svg{width:34px;height:34px}
+.links{display:flex;gap:30px;font-size:.93rem;font-weight:500;color:var(--mute)}
+.links a{transition:color .2s}
+.hero{
+  display:grid;
+  grid-template-columns:1.2fr .8fr;
+  gap:64px;
+  align-items:center;
+  min-height:min(680px,calc(100vh - 64px));
+  padding-block:72px;
+}
+.hero p{font-size:1.2rem;max-width:42ch;margin:24px 0 32px}
+.hero small{display:block;margin-top:22px;color:var(--dim);font-size:.9rem}
+.logo{display:block;width:100%;max-width:320px;justify-self:center}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  font:500 .97rem Inter,system-ui,sans-serif;
+  padding:12px 22px;
+  border-radius:11px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  transition:border-color .2s,background .2s,transform .2s;
+}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.p:hover{background:#fff;border-color:#fff}
+.btn:hover{border-color:#4a4741}
+.sec{padding-block:96px;border-top:1px solid var(--line-soft)}
+.sec>p{max-width:56ch;margin-top:14px;font-size:1.1rem}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+  gap:16px;
+  margin-top:48px;
+}
+.grid>div{
+  background:var(--bg-soft);
+  border:1px solid var(--line-soft);
+  border-radius:16px;
+  padding:24px;
+  transition:border-color .25s,background .25s;
+}
+.grid>div:hover{border-color:var(--line);background:var(--card)}
+.grid p{font-size:.95rem}
+.sec>h3{margin-top:56px;font-size:1.1rem;color:var(--ink)}
+ul{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin-top:18px}
+li{
+  background:var(--bg-soft);
+  border:1px solid var(--line-soft);
+  border-radius:9px;
+  padding:5px 13px;
+  font-size:.86rem;
+  color:var(--mute);
+}
+.theme{
+  display:flex;
+  flex-wrap:wrap;
+  gap:24px;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:40px;
+  padding:40px;
+  border-radius:22px;
+  background:#0c0908;
+  color:#f3d7b9;
+  border:1px solid #2a1a14;
+}
+.theme p{color:#c9b7a6}
+.theme h3{font-size:1.3rem;color:#f3d7b9}
+.theme .btn{border-color:#5a3020;color:#f3d7b9}
+.theme .btn:hover{border-color:#8f4226}
+.theme .btn.p{background:#dd693c;border-color:#dd693c;color:#0c0908}
+.theme .btn.p:hover{background:#e87a4e;border-color:#e87a4e}
+.box{
+  background:var(--bg-soft);
+  border:1px solid var(--line-soft);
+  border-radius:22px;
+  padding:36px;
+  margin-top:40px;
+}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px}
+.tabs button{
+  font:500 .9rem Inter,system-ui,sans-serif;
+  padding:8px 17px;
+  border-radius:99px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--mute);
+  cursor:pointer;
+  transition:border-color .2s,color .2s,background .2s;
+}
+.tabs button:hover{border-color:#4a4741;color:var(--ink)}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.box h3{margin-top:30px}
+.box h3:first-of-type{margin-top:0}
+[hidden]{display:none}
+.cmd{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#0c0908;
+  color:#f3d7b9;
+  border:1px solid #241812;
+  border-radius:11px;
+  padding:8px 8px 8px 16px;
+  margin-top:8px;
+}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;padding:5px 0}
+.cmd button,.copy{
+  font:500 .8rem Inter,system-ui,sans-serif;
+  background:#f3d7b9;
+  color:#0c0908;
+  border:0;
+  border-radius:8px;
+  padding:8px 15px;
+  cursor:pointer;
+  transition:background .2s;
+}
+.cmd button:hover,.copy:hover{background:#fff}
+.end{text-align:center}
+.end svg{width:100px;height:100px}
+.end p{margin:14px auto 30px}
+.end .btns{justify-content:center}
+footer{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px 22px;
+  padding-block:28px 44px;
+  border-top:1px solid var(--line-soft);
+  color:var(--dim);
+  font-size:.9rem;
+}
+footer a{transition:color .2s}
+dialog{
+  margin:auto;
+  width:min(620px,calc(100% - 32px));
+  max-height:85vh;
+  border:1px solid #5a3020;
+  border-radius:18px;
+  background:#0c0908;
+  color:#eadbcb;
+  overflow:hidden;
+  padding:0;
+}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:rgb(0 0 0/.65);backdrop-filter:blur(4px)}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid #33261f}
+.bar b{flex:1;font-weight:500}
+.bar .x{background:transparent;color:#eadbcb;border:1px solid #5a3020}
+.bar .x:hover{background:#1a1311}
+pre{overflow:auto;padding:18px;min-height:0}
+@media(hover:hover) and (pointer:fine){
+  .links a:hover,footer a:hover{color:var(--acc)}
+}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@keyframes bob{to{transform:translateY(-1.6px)}}
+@keyframes blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@keyframes pop{from{opacity:0;transform:scale(0)}}
+.hero>*{animation:rise .7s ease both}
+.bob{animation:bob 2.4s ease-in-out infinite alternate}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+.spk{transform-box:fill-box;transform-origin:0 100%;animation:pop .45s cubic-bezier(.3,1.7,.5,1) both}
+.rv{transition:opacity .6s,transform .6s}
+.js .rv:not(.in){opacity:0;transform:translateY(18px)}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .js .rv:not(.in){opacity:1;transform:none}
+}
+@media(max-width:800px){
+  .hero{grid-template-columns:1fr;text-align:center;gap:28px;min-height:0;padding-block:36px 68px}
+  .logo{order:-1;max-width:250px}
+  .hero p{margin-inline:auto}
+  .hero .btns{justify-content:center}
+  .opt{display:none}
+  .sec{padding-block:68px}
+  .box,.theme{padding:24px 18px}
+  .theme .btns{width:100%}
+  .theme .btn{flex:1;text-align:center;padding-inline:8px}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="w">
+    <a class="brand" href="#top">
+      <svg viewBox="17 17 54 54" shape-rendering="crispEdges" role="img" aria-label="Craye"><g><path fill="#dd693c" d="M38 27h12v1H38zM36 28h16v1H36zM35 29h18v1H35zM33 30h22v1H33zM32 31h24v1H32zM31 32h26v1H31zM30 33h28v1H30zM29 34h30v1H29zM28 35h32v1H28zM28 36h32v1H28zM28 37h32v1H28zM27 38h34v1H27zM27 39h34v1H27zM27 40h34v1H27zM27 41h34v1H27zM27 42h34v1H27zM27 43h34v1H27zM27 44h34v1H27zM27 45h34v1H27zM27 46h34v1H27zM27 47h34v1H27zM28 48h32v1H28zM28 49h32v1H28zM29 50h30v1H29zM29 51h30v1H29zM28 52h32v1H28zM26 53h36v1H26zM25 54h38v1H25zM23 55h42v1H23zM22 56h44v1H22zM22 57h10v1H22zM34 57h9v1H34zM45 57h9v1H45zM56 57h10v1H56zM22 58h9v1H22zM34 58h9v1H34zM45 58h9v1H45zM57 58h9v1H57zM23 59h7v1H23zM33 59h10v1H33zM45 59h10v1H45zM58 59h7v1H58zM24 60h4v1H24zM33 60h9v1H33zM46 60h9v1H46zM60 60h4v1H60zM32 61h10v1H32zM46 61h10v1H46zM32 62h9v1H32zM47 62h9v1H47zM32 63h8v1H32zM48 63h8v1H48zM33 64h6v1H33zM49 64h6v1H49zM34 65h4v1H34zM50 65h4v1H50z"/><path fill="#f3d7b9" d="M36 39h3v1H36zM49 39h3v1H49zM35 40h5v1H35zM48 40h5v1H48zM34 41h7v1H34zM47 41h7v1H47zM34 42h7v1H34zM47 42h7v1H47zM34 43h7v1H34zM47 43h7v1H47zM34 44h7v1H34zM47 44h7v1H47zM34 45h7v1H34zM47 45h7v1H47zM34 46h7v1H34zM47 46h7v1H47zM34 47h7v1H34zM47 47h7v1H47zM35 48h5v1H35zM48 48h5v1H48zM36 49h3v1H36zM49 49h3v1H49z"/><path fill="#dd693c" d="M59 22h3v1H59zM58 23h5v1H58zM58 24h5v1H58zM58 25h4v1H58zM58 26h3v1H58zM58 27h3v1H58zM58 28h2v1H58z"/><path fill="#dd693c" d="M66 26h3v1H66zM65 27h5v1H65zM64 28h6v1H64zM64 29h5v1H64zM63 30h5v1H63zM62 31h4v1H62z"/><path fill="#dd693c" d="M64 35h7v1H64zM64 36h7v1H64zM65 37h6v1H65zM68 38h2v1H68z"/></g></svg>
+      Craye
+    </a>
+    <div class="links">
+      <a class="opt" href="#features">Features</a>
+      <a class="opt" href="#themes">Themes</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/viren-sahti/craye">GitHub</a>
+    </div>
+  </div>
+</nav>
+<main class="w" id="top">
+  <div class="hero">
+    <div>
+      <h1>A text editor for your terminal</h1>
+      <p>Easy to make your own. Craye is written in Rust, with tabs, syntax highlighting, themes and Lua plugins.</p>
+      <div class="btns">
+        <a class="btn p" href="#install">Install Craye</a>
+        <a class="btn" href="https://github.com/viren-sahti/craye">View on GitHub</a>
+      </div>
+      <small>Free and open source under the MIT license.</small>
+    </div>
+    <svg class="logo" viewBox="16 20 56 65" shape-rendering="crispEdges" role="img" aria-label="Craye"><g class="bob"><path fill="#dd693c" d="M38 27h12v1H38zM36 28h16v1H36zM35 29h18v1H35zM33 30h22v1H33zM32 31h24v1H32zM31 32h26v1H31zM30 33h28v1H30zM29 34h30v1H29zM28 35h32v1H28zM28 36h32v1H28zM28 37h32v1H28zM27 38h34v1H27zM27 39h34v1H27zM27 40h34v1H27zM27 41h34v1H27zM27 42h34v1H27zM27 43h34v1H27zM27 44h34v1H27zM27 45h34v1H27zM27 46h34v1H27zM27 47h34v1H27zM28 48h32v1H28zM28 49h32v1H28zM29 50h30v1H29zM29 51h30v1H29zM28 52h32v1H28zM26 53h36v1H26zM25 54h38v1H25zM23 55h42v1H23zM22 56h44v1H22zM22 57h10v1H22zM34 57h9v1H34zM45 57h9v1H45zM56 57h10v1H56zM22 58h9v1H22zM34 58h9v1H34zM45 58h9v1H45zM57 58h9v1H57zM23 59h7v1H23zM33 59h10v1H33zM45 59h10v1H45zM58 59h7v1H58zM24 60h4v1H24zM33 60h9v1H33zM46 60h9v1H46zM60 60h4v1H60zM32 61h10v1H32zM46 61h10v1H46zM32 62h9v1H32zM47 62h9v1H47zM32 63h8v1H32zM48 63h8v1H48zM33 64h6v1H33zM49 64h6v1H49zM34 65h4v1H34zM50 65h4v1H50z"/><path class="eyes" fill="#f3d7b9" d="M36 39h3v1H36zM49 39h3v1H49zM35 40h5v1H35zM48 40h5v1H48zM34 41h7v1H34zM47 41h7v1H47zM34 42h7v1H34zM47 42h7v1H47zM34 43h7v1H34zM47 43h7v1H47zM34 44h7v1H34zM47 44h7v1H47zM34 45h7v1H34zM47 45h7v1H47zM34 46h7v1H34zM47 46h7v1H47zM34 47h7v1H34zM47 47h7v1H47zM35 48h5v1H35zM48 48h5v1H48zM36 49h3v1H36zM49 49h3v1H49z"/><path class="spk" style="animation-delay:0.60s" fill="#dd693c" d="M59 22h3v1H59zM58 23h5v1H58zM58 24h5v1H58zM58 25h4v1H58zM58 26h3v1H58zM58 27h3v1H58zM58 28h2v1H58z"/><path class="spk" style="animation-delay:0.75s" fill="#dd693c" d="M66 26h3v1H66zM65 27h5v1H65zM64 28h6v1H64zM64 29h5v1H64zM63 30h5v1H63zM62 31h4v1H62z"/><path class="spk" style="animation-delay:0.90s" fill="#dd693c" d="M64 35h7v1H64zM64 36h7v1H64zM65 37h6v1H65zM68 38h2v1H68z"/></g><path fill="#dd693c" d="M26 72h5v1H26zM33 72h2v1H33zM36 72h3v1H36zM42 72h4v1H42zM49 72h2v1H49zM53 72h2v1H53zM58 72h4v1H58zM25 73h6v1H25zM33 73h6v1H33zM41 73h6v1H41zM49 73h2v1H49zM53 73h2v1H53zM57 73h6v1H57zM25 74h2v1H25zM33 74h3v1H33zM45 74h2v1H45zM49 74h2v1H49zM53 74h2v1H53zM57 74h2v1H57zM61 74h2v1H61zM25 75h2v1H25zM33 75h2v1H33zM42 75h5v1H42zM49 75h2v1H49zM53 75h2v1H53zM57 75h6v1H57zM25 76h2v1H25zM33 76h2v1H33zM41 76h6v1H41zM49 76h2v1H49zM53 76h2v1H53zM57 76h6v1H57zM25 77h2v1H25zM33 77h2v1H33zM41 77h2v1H41zM45 77h2v1H45zM49 77h2v1H49zM53 77h2v1H53zM57 77h2v1H57zM25 78h6v1H25zM33 78h2v1H33zM41 78h6v1H41zM49 78h6v1H49zM57 78h6v1H57zM26 79h5v1H26zM33 79h2v1H33zM42 79h5v1H42zM50 79h5v1H50zM58 79h5v1H58zM53 80h2v1H53zM49 81h6v1H49zM49 82h5v1H49z"/></svg>
+  </div>
+  <section class="sec rv" id="features">
+    <h2>What’s inside</h2>
+    <p>A modal editor with the essentials built in.</p>
+    <div class="grid">
+      <div><h3>Tabs</h3><p>Keep several files open at once and switch between them.</p></div>
+      <div><h3>Search and replace</h3><p>Find text and replace it without leaving the keyboard.</p></div>
+      <div><h3>Editing helpers</h3><p>Bracket matching, auto pairs, mouse support and backups.</p></div>
+      <div><h3>Lua plugins</h3><p>Add commands and react to editor events. Plugins can’t use Lua’s <code>io</code> or <code>os</code> libraries.</p></div>
+      <div><h3>Written in Rust</h3><p>Unsafe Rust is forbidden in the project’s own code.</p></div>
+      <div><h3>Cross-platform</h3><p>Automated checks run on Linux, macOS and Windows.</p></div>
+    </div>
+    <h3>Syntax highlighting for 22 languages</h3>
+    <ul>
+      <li>Rust</li><li>Python</li><li>C</li><li>C++</li><li>JavaScript</li><li>TypeScript</li>
+      <li>Go</li><li>Lua</li><li>Shell</li><li>Java</li><li>Kotlin</li><li>Ruby</li>
+      <li>Haskell</li><li>SQL</li><li>HTML</li><li>CSS</li><li>JSON</li><li>YAML</li>
+      <li>TOML</li><li>Markdown</li><li>Makefile</li><li>Dockerfile</li>
+    </ul>
+  </section>
+  <section class="sec rv" id="themes">
+    <h2>Fully customisable</h2>
+    <p>Make Craye your own with themes and Lua plugins.</p>
+    <div class="theme">
+      <div>
+        <h3>Craye theme</h3>
+        <p>Warm, dark colours taken from the octopus.</p>
+      </div>
+      <div class="btns">
+        <a class="btn p" download="craye.json" href="data:application/json;charset=utf-8,%7B%0A%20%20%22name%22%3A%20%22Craye%22%2C%0A%20%20%22bg%22%3A%20%22%230c0908%22%2C%0A%20%20%22fg%22%3A%20%22%23eadbcb%22%2C%0A%20%20%22current_line_bg%22%3A%20%22%2317110f%22%2C%0A%20%20%22gutter_bg%22%3A%20%22%230c0908%22%2C%0A%20%20%22gutter_fg%22%3A%20%22%236e5a4f%22%2C%0A%20%20%22gutter_active_fg%22%3A%20%22%23dd693c%22%2C%0A%20%20%22keyword%22%3A%20%22%23dd693c%22%2C%0A%20%20%22type%22%3A%20%22%23e5a84b%22%2C%0A%20%20%22number%22%3A%20%22%23ec8a72%22%2C%0A%20%20%22string%22%3A%20%22%23a9b87c%22%2C%0A%20%20%22comment%22%3A%20%22%238a7266%22%2C%0A%20%20%22operator%22%3A%20%22%23f2b183%22%2C%0A%20%20%22function%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22constant%22%3A%20%22%23c79ab5%22%2C%0A%20%20%22punctuation%22%3A%20%22%239a8172%22%2C%0A%20%20%22selection_bg%22%3A%20%22%234a2a1d%22%2C%0A%20%20%22selection_fg%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22block_selection_bg%22%3A%20%22%235a3020%22%2C%0A%20%20%22block_selection_fg%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22bracket_match_bg%22%3A%20%22%238f4226%22%2C%0A%20%20%22bracket_match_fg%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22cursor_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22cursor_bg%22%3A%20%22%23dd693c%22%2C%0A%20%20%22status_normal_bg%22%3A%20%22%23dd693c%22%2C%0A%20%20%22status_normal_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22status_visual_bg%22%3A%20%22%23c79ab5%22%2C%0A%20%20%22status_visual_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22status_search_bg%22%3A%20%22%23a9b87c%22%2C%0A%20%20%22status_search_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22status_command_bg%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22status_command_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22status_menu_bg%22%3A%20%22%23e5a84b%22%2C%0A%20%20%22status_menu_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22message_bg%22%3A%20%22%230c0908%22%2C%0A%20%20%22message_fg%22%3A%20%22%23eadbcb%22%2C%0A%20%20%22menu_bg%22%3A%20%22%231a1311%22%2C%0A%20%20%22menu_fg%22%3A%20%22%23eadbcb%22%2C%0A%20%20%22menu_selected_bg%22%3A%20%22%23dd693c%22%2C%0A%20%20%22menu_selected_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22menu_border%22%3A%20%22%238f4226%22%2C%0A%20%20%22search_bg%22%3A%20%22%235c4320%22%2C%0A%20%20%22search_fg%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22search_current_bg%22%3A%20%22%23e5a84b%22%2C%0A%20%20%22search_current_fg%22%3A%20%22%230c0908%22%2C%0A%20%20%22tab_bar_bg%22%3A%20%22%231a1311%22%2C%0A%20%20%22tab_bar_fg%22%3A%20%22%239a8172%22%2C%0A%20%20%22tab_active_bg%22%3A%20%22%23261b17%22%2C%0A%20%20%22tab_active_fg%22%3A%20%22%23f3d7b9%22%2C%0A%20%20%22tab_modified_fg%22%3A%20%22%23dd693c%22%2C%0A%20%20%22whitespace%22%3A%20%22%2343342d%22%2C%0A%20%20%22indent_guide%22%3A%20%22%2333261f%22%2C%0A%20%20%22error%22%3A%20%22%23f0605a%22%2C%0A%20%20%22warning%22%3A%20%22%23e5a84b%22%2C%0A%20%20%22info%22%3A%20%22%238cb5ad%22%2C%0A%20%20%22hint%22%3A%20%22%23a9b87c%22%0A%7D">Download</a>
+        <button type="button" class="btn" id="show">Show code</button>
+      </div>
+    </div>
+  </section>
+  <section class="sec rv" id="install">
+    <h2>How to install</h2>
+    <p>Craye builds from source. You need a recent stable Rust and a C compiler.</p>
+    <div class="box">
+      <div class="tabs" role="group" aria-label="Your system">
+        <button data-t="linux">Linux</button>
+        <button data-t="mac">macOS</button>
+        <button data-t="win">Windows</button>
+        <button data-t="termux">Android (Termux)</button>
+      </div>
+      <h3>1. Get the tools</h3>
+      <div class="panel" id="linux">
+        <p>On Debian or Ubuntu. Restart your terminal afterwards.</p>
+        <div class="cmd"><code>sudo apt install build-essential curl</code><button type="button">Copy</button></div>
+        <div class="cmd"><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code><button type="button">Copy</button></div>
+      </div>
+      <div class="panel" id="mac">
+        <p>Restart your terminal afterwards.</p>
+        <div class="cmd"><code>xcode-select --install</code><button type="button">Copy</button></div>
+        <div class="cmd"><code>curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh</code><button type="button">Copy</button></div>
+      </div>
+      <div class="panel" id="win">
+        <p>Install Visual Studio Build Tools with “Desktop development with C++”, then Rust. Open a new terminal afterwards.</p>
+        <div class="cmd"><code>winget install Rustlang.Rustup</code><button type="button">Copy</button></div>
+      </div>
+      <div class="panel" id="termux">
+        <p>The second command lets your shell find Craye once it’s installed.</p>
+        <div class="cmd"><code>pkg install rust clang git</code><button type="button">Copy</button></div>
+        <div class="cmd"><code>echo 'export PATH="$HOME/.cargo/bin:$PATH"' &gt;&gt; ~/.bashrc &amp;&amp; source ~/.bashrc</code><button type="button">Copy</button></div>
+      </div>
+      <h3>2. Install Craye</h3>
+      <div class="cmd"><code>cargo install --git https://github.com/viren-sahti/craye</code><button type="button">Copy</button></div>
+      <h3>3. Open a file</h3>
+      <div class="cmd"><code>craye notes.txt</code><button type="button">Copy</button></div>
+    </div>
+  </section>
+  <section class="sec end rv">
+    <svg viewBox="17 17 54 54" shape-rendering="crispEdges" role="img" aria-label="Craye"><g><path fill="#dd693c" d="M38 27h12v1H38zM36 28h16v1H36zM35 29h18v1H35zM33 30h22v1H33zM32 31h24v1H32zM31 32h26v1H31zM30 33h28v1H30zM29 34h30v1H29zM28 35h32v1H28zM28 36h32v1H28zM28 37h32v1H28zM27 38h34v1H27zM27 39h34v1H27zM27 40h34v1H27zM27 41h34v1H27zM27 42h34v1H27zM27 43h34v1H27zM27 44h34v1H27zM27 45h34v1H27zM27 46h34v1H27zM27 47h34v1H27zM28 48h32v1H28zM28 49h32v1H28zM29 50h30v1H29zM29 51h30v1H29zM28 52h32v1H28zM26 53h36v1H26zM25 54h38v1H25zM23 55h42v1H23zM22 56h44v1H22zM22 57h10v1H22zM34 57h9v1H34zM45 57h9v1H45zM56 57h10v1H56zM22 58h9v1H22zM34 58h9v1H34zM45 58h9v1H45zM57 58h9v1H57zM23 59h7v1H23zM33 59h10v1H33zM45 59h10v1H45zM58 59h7v1H58zM24 60h4v1H24zM33 60h9v1H33zM46 60h9v1H46zM60 60h4v1H60zM32 61h10v1H32zM46 61h10v1H46zM32 62h9v1H32zM47 62h9v1H47zM32 63h8v1H32zM48 63h8v1H48zM33 64h6v1H33zM49 64h6v1H49zM34 65h4v1H34zM50 65h4v1H50z"/><path fill="#f3d7b9" d="M36 39h3v1H36zM49 39h3v1H49zM35 40h5v1H35zM48 40h5v1H48zM34 41h7v1H34zM47 41h7v1H47zM34 42h7v1H34zM47 42h7v1H47zM34 43h7v1H34zM47 43h7v1H47zM34 44h7v1H34zM47 44h7v1H47zM34 45h7v1H34zM47 45h7v1H47zM34 46h7v1H34zM47 46h7v1H47zM34 47h7v1H34zM47 47h7v1H47zM35 48h5v1H35zM48 48h5v1H48zM36 49h3v1H36zM49 49h3v1H49z"/><path fill="#dd693c" d="M59 22h3v1H59zM58 23h5v1H58zM58 24h5v1H58zM58 25h4v1H58zM58 26h3v1H58zM58 27h3v1H58zM58 28h2v1H58z"/><path fill="#dd693c" d="M66 26h3v1H66zM65 27h5v1H65zM64 28h6v1H64zM64 29h5v1H64zM63 30h5v1H63zM62 31h4v1H62z"/><path fill="#dd693c" d="M64 35h7v1H64zM64 36h7v1H64zM65 37h6v1H65zM68 38h2v1H68z"/></g></svg>
+    <h2>Craye is open source</h2>
+    <p>Read the code, report a bug or send a fix.</p>
+    <div class="btns">
+      <a class="btn p" href="https://github.com/viren-sahti/craye">View on GitHub</a>
+      <a class="btn" href="https://github.com/viren-sahti/craye/issues">Report a bug</a>
+    </div>
+  </section>
+</main>
+<footer class="w">
+  <a href="https://github.com/viren-sahti/craye/blob/main/CHANGELOG.md">Changelog</a>
+  <a href="https://github.com/viren-sahti/craye/blob/main/CONTRIBUTING.md">Contributing</a>
+  <a href="https://github.com/viren-sahti/craye/blob/main/SECURITY.md">Security</a>
+  <a href="https://github.com/viren-sahti/craye/blob/main/LICENSE">MIT license</a>
+</footer>
+<dialog id="dlg" aria-label="Craye theme code">
+  <div class="bar">
+    <b>craye.json</b>
+    <button type="button" class="copy" id="cp">Copy</button>
+    <button type="button" class="copy x" id="x">Close</button>
+  </div>
+  <pre id="code" tabindex="0">{
+  "name": "Craye",
+  "bg": "#0c0908",
+  "fg": "#eadbcb",
+  "current_line_bg": "#17110f",
+  "gutter_bg": "#0c0908",
+  "gutter_fg": "#6e5a4f",
+  "gutter_active_fg": "#dd693c",
+  "keyword": "#dd693c",
+  "type": "#e5a84b",
+  "number": "#ec8a72",
+  "string": "#a9b87c",
+  "comment": "#8a7266",
+  "operator": "#f2b183",
+  "function": "#f3d7b9",
+  "constant": "#c79ab5",
+  "punctuation": "#9a8172",
+  "selection_bg": "#4a2a1d",
+  "selection_fg": "#f3d7b9",
+  "block_selection_bg": "#5a3020",
+  "block_selection_fg": "#f3d7b9",
+  "bracket_match_bg": "#8f4226",
+  "bracket_match_fg": "#f3d7b9",
+  "cursor_fg": "#0c0908",
+  "cursor_bg": "#dd693c",
+  "status_normal_bg": "#dd693c",
+  "status_normal_fg": "#0c0908",
+  "status_visual_bg": "#c79ab5",
+  "status_visual_fg": "#0c0908",
+  "status_search_bg": "#a9b87c",
+  "status_search_fg": "#0c0908",
+  "status_command_bg": "#f3d7b9",
+  "status_command_fg": "#0c0908",
+  "status_menu_bg": "#e5a84b",
+  "status_menu_fg": "#0c0908",
+  "message_bg": "#0c0908",
+  "message_fg": "#eadbcb",
+  "menu_bg": "#1a1311",
+  "menu_fg": "#eadbcb",
+  "menu_selected_bg": "#dd693c",
+  "menu_selected_fg": "#0c0908",
+  "menu_border": "#8f4226",
+  "search_bg": "#5c4320",
+  "search_fg": "#f3d7b9",
+  "search_current_bg": "#e5a84b",
+  "search_current_fg": "#0c0908",
+  "tab_bar_bg": "#1a1311",
+  "tab_bar_fg": "#9a8172",
+  "tab_active_bg": "#261b17",
+  "tab_active_fg": "#f3d7b9",
+  "tab_modified_fg": "#dd693c",
+  "whitespace": "#43342d",
+  "indent_guide": "#33261f",
+  "error": "#f0605a",
+  "warning": "#e5a84b",
+  "info": "#8cb5ad",
+  "hint": "#a9b87c"
+}</pre>
+</dialog>
+<script>
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.05});
+all(".rv").forEach(x=>io.observe(x));
+function show(id){
+  all(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===id));
+  all(".panel").forEach(p=>p.hidden=p.id!==id);
+}
+all(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+show("linux");
+function copier(b,t){
+  b.onclick=async()=>{
+    try{await navigator.clipboard.writeText(t.textContent);b.textContent="Copied"}
+    catch{getSelection().selectAllChildren(t);b.textContent="Selected"}
+    setTimeout(()=>b.textContent="Copy",1600);
+  };
+}
+all(".cmd").forEach(c=>copier(c.lastElementChild,c.firstElementChild));
+copier($("#cp"),$("#code"));
+const d=$("#dlg");
+$("#show").onclick=()=>d.showModal();
+$("#x").onclick=()=>d.close();
+d.onclick=e=>{if(e.target===d)d.close()};
+</script>
+</body>
+</html>
